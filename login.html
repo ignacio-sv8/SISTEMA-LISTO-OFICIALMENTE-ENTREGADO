@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TREFESA - Acceso</title>
+    <!-- PWA CONFIG -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#667eea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .form {
+            width: 100%;
+        }
+
+        .form.hidden {
+            display: none;
+        }
+
+        .form-title {
+            color: #333;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message, .error-message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h1>TREFESA</h1>
+            <p>Sistema de Gestión de Arriendos</p>
+        </div>
+
+        <div class="form-container">
+            <!-- Formulario de Login -->
+            <form class="form" id="loginForm">
+                <h2 class="form-title">Iniciar Sesión</h2>
+                
+                <div class="success-message" id="loginSuccess">¡Bienvenido a TREFESA!</div>
+                <div class="error-message" id="loginError">Credenciales incorrectas</div>
+
+                <div class="form-group">
+                    <label for="loginEmail">Correo Electrónico</label>
+                    <input type="email" id="loginEmail" name="email" required 
+                           placeholder="usuario@trefesa.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" name="password" required 
+                           placeholder="Ingresa tu contraseña">
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    <span class="btn-text">Iniciar Sesión</span>
+                    <span class="loading hidden"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Configuración de Supabase
+        const SUPABASE_URL = 'https://drlrjtloiopzwhqwsgqi.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRybHJqdGxvaW9wendocXdzZ3FpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM0NTAwMzksImV4cCI6MjA2OTAyNjAzOX0.7f1255DDCGnNuxIOPCsXnH6RoF30l3SkLvv6f2YLXNA';
+        
+
+        
+        // Inicializar cliente de Supabase
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Funciones de utilidad
+        function hideMessages() {
+            document.querySelectorAll('.success-message, .error-message')
+                .forEach(msg => msg.style.display = 'none');
+        }
+
+        function showMessage(id, message = null) {
+            hideMessages();
+            const msg = document.getElementById(id);
+            if (message) msg.textContent = message;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 5000);
+        }
+
+        function setLoading(isLoading) {
+            const btn = document.getElementById('loginBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const loading = btn.querySelector('.loading');
+            
+            if (isLoading) {
+                btn.disabled = true;
+                btnText.textContent = 'Iniciando sesión...';
+                loading.classList.remove('hidden');
+            } else {
+                btn.disabled = false;
+                btnText.textContent = 'Iniciar Sesión';
+                loading.classList.add('hidden');
+            }
+        }
+
+        // Función para obtener datos del usuario desde la tabla usuarios
+        async function getUserData(email) {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('usuarios')
+                    .select('*')
+                    .eq('email', email)
+                    .single();
+
+                if (error) {
+                    console.error('Error fetching user data:', error);
+                    return null;
+                }
+
+                return data;
+            } catch (error) {
+                console.error('Error in getUserData:', error);
+                return null;
+            }
+        }
+
+        // Login con Supabase Auth
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            hideMessages();
+            setLoading(true);
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                // Intentar login con Supabase Auth
+                const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (authError) {
+                    console.error('Auth error:', authError);
+                    
+                    if (authError.message.includes('Invalid login credentials')) {
+                        showMessage('loginError', 'Credenciales incorrectas');
+                    } else if (authError.message.includes('Email not confirmed')) {
+                        showMessage('loginError', 'Debes confirmar tu email primero');
+                    } else {
+                        showMessage('loginError', 'Error de autenticación: ' + authError.message);
+                    }
+                    return;
+                }
+
+                if (authData.user) {
+                    console.log('Auth successful:', authData.user);
+                    
+                    // Obtener datos adicionales del usuario desde tu tabla
+                    const userData = await getUserData(email);
+                    
+                    if (userData) {
+                        console.log('User data:', userData);
+                        
+                        // Guardar información del usuario
+                        const userInfo = {
+                            id: authData.user.id,
+                            email: authData.user.email,
+                            nombre: userData.nombre,
+                            table_id: userData.id
+                        };
+                        
+                        sessionStorage.setItem('currentUser', JSON.stringify(userInfo));
+                        
+                        showMessage('loginSuccess', `¡Bienvenido ${userData.nombre}!`);
+                        
+                        setTimeout(() => {
+                           console.log('🔴 REDIRIGIENDO A DASHBOARD...');
+                           // Verificar si el archivo existe
+                          window.location.href = './dashboard.html';
+                     }, 1500);
+                    } else {
+                        showMessage('loginError', 'No se encontraron datos del usuario');
+                    }
+                } else {
+                    showMessage('loginError', 'Error inesperado en el login');
+                }
+
+            } catch (error) {
+                console.error('Unexpected login error:', error);
+                showMessage('loginError', 'Error inesperado: ' + error.message);
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // Verificar si ya hay una sesión activa
+        async function checkSession() {
+            const { data: { session }, error } = await supabaseClient.auth.getSession();
+            
+            if (session) {
+                console.log('Active session found:', session.user);
+                // Redirigir al dashboard si ya está logueado
+                window.location.href = './dashboard.html';
+            }
+        }
+
+        // Escuchar cambios de autenticación
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+            console.log('Auth state changed:', event, session);
+        });
+
+
+
+// Registrar PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .then(reg => console.log('PWA registrado'))
+    .catch(err => console.log('Error PWA:', err));
+}
+
+// Instalar en escritorio
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  
+  // Mostrar opción de instalación después de login exitoso
+  setTimeout(() => {
+    if(deferredPrompt && confirm('¿Instalar TREFESA en tu escritorio?')) {
+      deferredPrompt.prompt();
+    }
+  }, 2000);
+});
+
+    </script>
+</body>
+</html>

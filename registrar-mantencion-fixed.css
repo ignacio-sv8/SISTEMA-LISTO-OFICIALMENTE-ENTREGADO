@@ -1,0 +1,346 @@
+/* CSS para Registrar Mantención - Proporciones Fijas */
+
+/* Reset base para el formulario */
+html {
+  font-size: 16px; /* Base fija */
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f7f9fc;
+  margin: 0;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Contenido principal del formulario */
+.main-content {
+  padding: 2.5rem; /* 40px fijo */
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+  max-width: 56.25rem; /* 900px fijo */
+  margin: 2.5rem auto; /* 40px auto */
+  border-radius: 1.25rem; /* 20px */
+  box-shadow: 
+    0 1.25rem 2.5rem rgba(0, 0, 0, 0.1), /* 0 20px 40px */
+    0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.08); /* 0 1px 3px */
+  position: relative;
+  overflow: hidden;
+}
+
+.main-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.3125rem; /* 5px */
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Título principal */
+h1 {
+  text-align: center;
+  margin-bottom: 2.5rem; /* 40px */
+  color: #1a202c;
+  font-size: 2.1875rem; /* 35px exacto */
+  font-weight: 700;
+  position: relative;
+  padding-bottom: 0.9375rem; /* 15px */
+  line-height: 1.2;
+}
+
+h1::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5rem; /* 80px */
+  height: 0.1875rem; /* 3px */
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  border-radius: 0.125rem; /* 2px */
+}
+
+/* Contenedor del formulario - Grid fijo */
+.form-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5625rem; /* 25px exacto */
+  margin-bottom: 1.875rem; /* 30px */
+}
+
+/* Grupos de formulario */
+.form-group {
+  position: relative;
+  margin-bottom: 0; /* Reset cualquier margin extra */
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Labels con proporciones exactas */
+label {
+  font-weight: 600;
+  margin-bottom: 0.5rem; /* 8px */
+  display: block;
+  color: #2d3748;
+  font-size: 0.9375rem; /* 15px exacto */
+  letter-spacing: 0.01875rem; /* 0.3px */
+  line-height: 1.3;
+}
+
+.required::after {
+  content: ' *';
+  color: #e53e3e;
+  font-weight: bold;
+}
+
+/* Inputs, selects y textarea con medidas exactas */
+input, select, textarea {
+  width: 100%;
+  padding: 0.875rem 1.125rem; /* 14px 18px exacto */
+  border: 0.125rem solid #e2e8f0; /* 2px */
+  border-radius: 0.75rem; /* 12px */
+  font-size: 0.9375rem; /* 15px */
+  background-color: #ffffff;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: inherit;
+  box-sizing: border-box;
+  line-height: 1.4;
+  min-height: 3.125rem; /* 50px altura mínima consistente */
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #667eea;
+  outline: none;
+  box-shadow: 
+    0 0 0 0.1875rem rgba(102, 126, 234, 0.1), /* 0 0 0 3px */
+    0 0.25rem 0.75rem rgba(102, 126, 234, 0.15); /* 0 4px 12px */
+  transform: translateY(-0.0625rem); /* -1px */
+}
+
+input:hover, select:hover, textarea:hover {
+  border-color: #cbd5e0;
+}
+
+/* Select específico con arrow personalizada */
+select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.75rem center; /* 12px */
+  background-repeat: no-repeat;
+  background-size: 1rem; /* 16px */
+  padding-right: 2.5rem; /* 40px */
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+/* Textarea específico */
+textarea {
+  resize: vertical;
+  min-height: 7.5rem; /* 120px exacto */
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+/* Botón submit con proporciones exactas */
+button[type="submit"] {
+  display: block;
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 1rem; /* 16px */
+  font-weight: 600;
+  padding: 1rem 1.5rem; /* 16px 24px */
+  border: none;
+  border-radius: 0.75rem; /* 12px */
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: 1.875rem; /* 30px */
+  text-transform: uppercase;
+  letter-spacing: 0.03125rem; /* 0.5px */
+  position: relative;
+  overflow: hidden;
+  min-height: 3.5rem; /* 56px altura consistente */
+  line-height: 1.2;
+}
+
+button[type="submit"]:hover {
+  transform: translateY(-0.125rem); /* -2px */
+  box-shadow: 
+    0 0.625rem 1.5625rem rgba(102, 126, 234, 0.3), /* 0 10px 25px */
+    0 0.25rem 0.625rem rgba(0, 0, 0, 0.1); /* 0 4px 10px */
+}
+
+button[type="submit"]:active {
+  transform: translateY(0);
+}
+
+button[type="submit"]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+button[type="submit"]:hover::before {
+  left: 100%;
+}
+
+/* Info box con medidas exactas */
+.info-box {
+  background: linear-gradient(135deg, #ebf8ff 0%, #e6fffa 100%);
+  padding: 1.5625rem 1.875rem; /* 25px 30px */
+  margin-bottom: 2.1875rem; /* 35px */
+  border-left: 0.3125rem solid #3182ce; /* 5px */
+  border-radius: 0.75rem; /* 12px */
+  color: #1a365d;
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.6;
+  box-shadow: 0 0.25rem 0.75rem rgba(49, 130, 206, 0.1); /* 0 4px 12px */
+  position: relative;
+}
+
+.info-box::before {
+  content: '🔧';
+  position: absolute;
+  top: 1.25rem; /* 20px */
+  right: 1.5625rem; /* 25px */
+  font-size: 1.5rem; /* 24px */
+  opacity: 0.7;
+}
+
+.info-box strong {
+  color: #2c5282;
+  display: block;
+  margin-bottom: 0.5rem; /* 8px */
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.3;
+}
+
+/* Input icons con posición exacta */
+.form-group.with-icon input,
+.form-group.with-icon select {
+  padding-left: 2.8125rem; /* 45px exacto */
+}
+
+.form-group.with-icon::before {
+  content: attr(data-icon);
+  position: absolute;
+  left: 0.9375rem; /* 15px */
+  top: 2.375rem; /* 38px - ajustado para centrar mejor */
+  color: #718096;
+  font-size: 1.0625rem; /* 17px */
+  pointer-events: none;
+  z-index: 1;
+  line-height: 1;
+}
+
+/* Estados de validación */
+.form-group.error input,
+.form-group.error select,
+.form-group.error textarea {
+  border-color: #e53e3e;
+  box-shadow: 0 0 0 0.1875rem rgba(229, 62, 62, 0.1); /* 0 0 0 3px */
+}
+
+.form-group.success input,
+.form-group.success select,
+.form-group.success textarea {
+  border-color: #38a169;
+  box-shadow: 0 0 0 0.1875rem rgba(56, 161, 105, 0.1); /* 0 0 0 3px */
+}
+
+/* Animaciones con timing exacto */
+.form-group {
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+}
+
+.form-group:nth-child(1) { animation-delay: 0.1s; }
+.form-group:nth-child(2) { animation-delay: 0.2s; }
+.form-group:nth-child(3) { animation-delay: 0.3s; }
+.form-group:nth-child(4) { animation-delay: 0.4s; }
+.form-group:nth-child(5) { animation-delay: 0.5s; }
+.form-group:nth-child(6) { animation-delay: 0.6s; }
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(1.875rem); /* 30px */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive - Breakpoints exactos */
+@media screen and (max-width: 48rem) { /* 768px */
+  .main-content {
+    margin: 1.25rem; /* 20px */
+    padding: 1.875rem 1.5625rem; /* 30px 25px */
+  }
+
+  .form-container {
+    grid-template-columns: 1fr;
+    gap: 1.25rem; /* 20px */
+  }
+
+  h1 {
+    font-size: 1.75rem; /* 28px */
+    margin-bottom: 2rem; /* 32px */
+  }
+
+  /* Ajustar iconos en móvil */
+  .form-group.with-icon::before {
+    top: 2.1875rem; /* 35px */
+  }
+}
+
+@media screen and (max-width: 30rem) { /* 480px */
+  .main-content {
+    margin: 0.9375rem; /* 15px */
+    padding: 1.5rem 1.25rem; /* 24px 20px */
+  }
+
+  h1 {
+    font-size: 1.5rem; /* 24px */
+  }
+
+  input, select, textarea {
+    font-size: 0.875rem; /* 14px */
+    padding: 0.75rem 1rem; /* 12px 16px */
+  }
+
+  .form-group.with-icon input,
+  .form-group.with-icon select {
+    padding-left: 2.5rem; /* 40px */
+  }
+
+  .form-group.with-icon::before {
+    left: 0.75rem; /* 12px */
+    font-size: 1rem; /* 16px */
+  }
+}
+
+/* Prevenir zoom en inputs móviles */
+@media screen and (max-width: 48rem) {
+  input, select, textarea {
+    font-size: 1rem !important; /* Prevenir zoom automático en iOS */
+  }
+}
+
+/* Forzar consistencia del renderizado */
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}

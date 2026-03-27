@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arriendos Activos</title>
+  
+  <link rel="stylesheet" href="./css/arriendo.css">
+  <link rel="stylesheet" href="./css/panelcontrol.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendomasivo.html" class="module-item active"> Arriendo Masivo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">gestión de arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <header class="top-bar">
+      <div class="user-info">
+        <span class="user-name">Usuario</span>
+        <div class="user-avatar">
+        </div>
+      </div>
+    </header>
+
+    <h2>Arriendos Activos</h2>
+    
+    <div id="alertContainer"></div>
+
+    <!-- Buscador para Arriendos Activos -->
+    <div class="buscar-container" style="margin: 20px 0;">
+      <input
+        type="text"
+        id="buscarInputActivos"
+        placeholder="Buscar arriendos activos por empresa, ID, herramienta, responsable..."
+        onkeyup="filtrarArriendosActivos()"
+        style="
+          width: 100%;
+          max-width: 500px;
+          padding: 12px;
+          border: 1px solid #ddd;
+          border-radius: 5px;
+          font-size: 14px;
+        "
+      />
+    </div>
+
+    <div class="arriendos-container" id="arriendosContainer">
+      <!-- Los arriendos se cargan aquí dinámicamente -->
+    </div>
+
+    <!-- Sección de Arriendos Completados (si existe en tu página) -->
+    <div id="arriendosCompletadosSection" style="display: none;">
+      <h2 style="margin-top: 40px;">Arriendos Completados</h2>
+      
+      <!-- Buscador para Arriendos Completados -->
+      <div class="buscar-container" style="margin: 20px 0;">
+        <input
+          type="text"
+          id="buscarInputCompletados"
+          placeholder="Buscar arriendos completados por empresa, ID, herramienta..."
+          onkeyup="filtrarArriendosCompletados()"
+          style="
+            width: 100%;
+            max-width: 500px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+          "
+        />
+      </div>
+
+      <div class="arriendos-container" id="arriendosCompletadosContainer">
+        <!-- Los arriendos completados se cargan aquí dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+ <!-- Modal para editar arriendo -->
+<div id="modalEditar" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Editar Arriendo</h3>
+      <span class="close" onclick="cerrarModal()">&times;</span>
+    </div>
+    
+    <form id="formEditar" onsubmit="event.preventDefault(); guardarEdicion();">
+      <input type="hidden" id="edit-index">
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-nombreEmpresa">Nombre de la Empresa:</label>
+          <input type="text" id="edit-nombreEmpresa" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-rutEmpresa">RUT de la Empresa:</label>
+          <input type="text" id="edit-rutEmpresa" required>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-fechaInicio">Fecha de Inicio:</label>
+          <input type="date" id="edit-fechaInicio" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-responsableEntrega">Responsable de Entrega:</label>
+          <input type="text" id="edit-responsableEntrega" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-administrador">Administrador Responsable:</label>
+          <input type="text" id="edit-administrador" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-direccionEntrega">Dirección de Entrega:</label>
+          <input type="text" id="edit-direccionEntrega" required>
+        </div>
+      </div>
+      
+      <!-- Valor y Tipo de Arriendo -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edit-valorArriendo">Valor de Arriendo ($):</label>
+          <input type="number" id="edit-valorArriendo" min="0" step="any" placeholder="Ej: 150.000" oninput="actualizarPreviewEdicion()">
+          <div id="edit-valorPreview" class="valor-preview"></div>
+        </div>
+        <div class="form-group">
+          <div class="tipo-arriendo-group">
+            <label>Tipo de Arriendo:</label>
+            <div class="radio-options">
+              <div class="radio-option">
+                <input type="radio" id="edit-tipoMensual" name="editTipoArriendo" value="mensual" onchange="actualizarPreviewEdicion()">
+                <label for="edit-tipoMensual">Mensual</label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" id="edit-tipoDiario" name="editTipoArriendo" value="diario" onchange="actualizarPreviewEdicion()">
+                <label for="edit-tipoDiario">Diario</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <!-- MODAL DE CAMBIO DE HERRAMIENTA CON BUSCADOR -->
+<div class="modal" id="modalCambiar">
+  <div class="modal-content">
+    <h3>Cambiar Herramienta</h3>
+    <form id="formCambiar" onsubmit="event.preventDefault(); guardarCambio();">
+      <input type="hidden" id="cambiar-index" />
+      <input type="hidden" id="herramienta-seleccionada" />
+      
+      <div class="form-group">
+        <label for="search-herramienta">Buscar Herramienta (por ID o Nombre):</label>
+        <input type="text" 
+               id="search-herramienta" 
+               placeholder="Escriba el ID o nombre de la herramienta..." 
+               oninput="filtrarHerramientas()"
+               autocomplete="off">
+      </div>
+
+      <!-- Contenedor de resultados de búsqueda -->
+      <div class="search-results-container">
+        <div id="herramientas-results" class="herramientas-results">
+          <!-- Los resultados aparecerán aquí -->
+        </div>
+      </div>
+
+      <!-- Mostrar herramienta seleccionada -->
+      <div class="form-group">
+        <label>Herramienta Seleccionada:</label>
+        <div id="herramienta-display" class="herramienta-selected">
+          Ninguna herramienta seleccionada
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="nuevo-numeroGuia">Número de Guía de Despacho:</label>
+        <input type="text" id="nuevo-numeroGuia" required>
+      </div>
+
+      <div class="form-group">
+        <label>Foto de Nueva Guía de Despacho:</label>
+        <div class="file-input-container">
+          <div class="file-input">
+            <input type="file" id="nueva-fotoGuia" accept="image/*" onchange="previewImage(this, 'previewNuevaGuia')">
+            <p>Haga clic para seleccionar o arrastre la imagen aquí</p>
+          </div>
+          <img id="previewNuevaGuia" class="imagen-preview" style="display: none;">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Cambiar Herramienta</button>
+        <button type="button" class="btn btn-secondary" onclick="cerrarModalCambiar()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <!-- MODAL DE COMPLETAR -->
+  <div class="modal" id="modalCompletar">
+    <div class="modal-content">
+      <h3>Completar Arriendo</h3>
+      <form id="formCompletar" onsubmit="event.preventDefault(); completarArriendo();">
+        <input type="hidden" id="completar-index" />
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fechaDevolucion">Fecha de Devolución:</label>
+            <input type="date" id="fechaDevolucion" required>
+          </div>
+          <div class="form-group">
+            <label for="responsableRecepcion">Responsable de Recepción:</label>
+            <input type="text" id="responsableRecepcion" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="numeroGuiaDevolucion">Número de Guía de Devolución:</label>
+          <input type="text" id="numeroGuiaDevolucion" required>
+        </div>
+
+        <div class="form-group">
+          <label>Foto de Guía de Devolución:</label>
+          <div class="file-input-container">
+            <div class="file-input">
+              <input type="file" id="fotoGuiaDevolucion" accept="image/*" onchange="previewImage(this, 'previewDevolucion')">
+              <p>Haga clic para seleccionar o arrastre la imagen aquí</p>
+            </div>
+            <img id="previewDevolucion" class="imagen-preview" style="display: none;">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="observacionesDevolucion">Observaciones:</label>
+          <textarea id="observacionesDevolucion" rows="3" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; resize: vertical;"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Completar Arriendo</button>
+          <button type="button" class="btn btn-secondary" onclick="cerrarModalCompletar()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script src="./js/arriendo.js"></script>
+<script src="./js/permisos.js"></script>
+</html>

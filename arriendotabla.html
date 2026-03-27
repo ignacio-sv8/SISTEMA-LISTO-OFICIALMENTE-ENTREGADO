@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestión de Arriendos</title>
+  
+  <link rel="stylesheet" href="./css/arriendo.css">
+  <link rel="stylesheet" href="./css/panelcontrol.css">
+  <style>
+    .arriendos-table-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      margin: 20px 0;
+      overflow: hidden;
+      border: 1px solid #e9ecef;
+    }
+
+    .table-header {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      padding: 25px;
+      border-bottom: 2px solid #dee2e6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .search-container {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex: 1;
+      max-width: 600px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 12px 20px;
+      border: 2px solid #ced4da;
+      border-radius: 25px;
+      font-size: 14px;
+      background: white;
+      transition: all 0.3s ease;
+      min-width: 250px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0,123,255,0.15);
+      transform: translateY(-1px);
+    }
+
+    .filter-select {
+      padding: 12px 16px;
+      border: 2px solid #ced4da;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      min-width: 160px;
+      transition: all 0.3s ease;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0,123,255,0.15);
+    }
+
+    .stats-container {
+      display: flex;
+      gap: 25px;
+      font-size: 14px;
+      color: #6c757d;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      min-width: 80px;
+    }
+
+    .stat-number {
+      font-weight: bold;
+      font-size: 18px;
+      color: #495057;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      max-height: 75vh;
+      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+
+    .arriendos-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: white;
+    }
+
+    .arriendos-table th {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      color: white;
+      padding: 18px 15px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 3px solid #0056b3;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .arriendos-table td {
+      padding: 15px;
+      border-bottom: 1px solid #e9ecef;
+      vertical-align: middle;
+      background: white;
+      transition: background-color 0.2s ease;
+    }
+
+    .arriendos-table tbody tr:hover {
+      background-color: #f8f9fa;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    .arriendos-table tbody tr {
+      transition: all 0.2s ease;
+    }
+
+    .estado-badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-block;
+    }
+
+    .estado-activo {
+      background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    .estado-completado {
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .tipo-arriendo {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 15px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .tipo-arriendo.mensual {
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .tipo-arriendo.diario {
+      background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+
+    .acciones-container {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+
+    .btn-accion {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-accion:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .btn-editar {
+      background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+      color: #212529;
+      border: 1px solid #ffb300;
+    }
+
+    .btn-editar:hover {
+      background: linear-gradient(135deg, #ffb300 0%, #ff8f00 100%);
+    }
+
+    .btn-cambiar {
+      background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+      color: white;
+      border: 1px solid #138496;
+    }
+
+    .btn-cambiar:hover {
+      background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+    }
+
+    .btn-completar {
+      background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+      color: white;
+      border: 1px solid #218838;
+    }
+
+    .btn-completar:hover {
+      background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
+    }
+
+    .btn-reabrir {
+      background: linear-gradient(135deg, #fd7e14 0%, #e36209 100%);
+      color: white;
+      border: 1px solid #e36209;
+    }
+
+    .btn-reabrir:hover {
+      background: linear-gradient(135deg, #e36209 0%, #d35400 100%);
+    }
+
+    .btn-historial {
+      background: linear-gradient(135deg, #6c757d 0%, #545b62 100%);
+      color: white;
+      border: 1px solid #545b62;
+    }
+
+    .btn-historial:hover {
+      background: linear-gradient(135deg, #545b62 0%, #3d4147 100%);
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 50px;
+      color: #6c757d;
+      font-style: italic;
+      font-size: 16px;
+      background: #f8f9fa;
+    }
+
+    .empresa-info {
+      font-weight: 600;
+      font-size: 14px;
+      color: #212529;
+    }
+
+    .empresa-rut {
+      font-size: 12px;
+      color: #6c757d;
+      margin-top: 2px;
+    }
+
+    .herramienta-info {
+      font-size: 13px;
+      color: #495057;
+      line-height: 1.4;
+    }
+
+    .herramienta-info strong {
+      color: #212529;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .valor-destacado {
+      font-weight: 600;
+      font-size: 14px;
+      color: #28a745;
+    }
+
+    .fecha-destacada {
+      font-weight: 500;
+      color: #495057;
+      font-size: 13px;
+    }
+
+    /* Mejoras responsivas */
+    @media (max-width: 1200px) {
+      .table-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .search-container {
+        max-width: none;
+      }
+      
+      .stats-container {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .search-container {
+        flex-direction: column;
+      }
+      
+      .search-input {
+        min-width: auto;
+      }
+      
+      .filter-select {
+        min-width: auto;
+      }
+      
+      .stats-container {
+        gap: 15px;
+      }
+      
+      .acciones-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .btn-accion {
+        text-align: center;
+        width: 100%;
+      }
+    }
+
+    /* Scroll personalizado */
+    .table-responsive::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 4px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+    }
+
+    /* Modal styles - reutilizando del archivo original pero mejorados */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 0;
+      max-width: 650px;
+      width: 95%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      animation: modalAppear 0.3s ease-out;
+    }
+
+    @keyframes modalAppear {
+      from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      padding: 25px;
+      border-bottom: 2px solid #e9ecef;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 12px 12px 0 0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: #495057;
+      font-weight: 600;
+    }
+
+    .close {
+      font-size: 28px;
+      cursor: pointer;
+      color: #adb5bd;
+      transition: all 0.3s ease;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .close:hover {
+      color: #495057;
+      background: rgba(0,0,0,0.1);
+      transform: rotate(90deg);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 20px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .form-group {
+      margin: 20px 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #495057;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .form-actions {
+      padding: 25px;
+      border-top: 2px solid #e9ecef;
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+      background: #f8f9fa;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      color: white;
+      border: 1px solid #0056b3;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d 0%, #545b62 100%);
+      color: white;
+      border: 1px solid #545b62;
+    }
+
+    .btn-secondary:hover {
+      background: linear-gradient(135deg, #545b62 0%, #3d4147 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(108,117,125,0.3);
+    }
+
+    /* Estilos para el buscador de herramientas */
+    .search-results-container {
+      margin: 15px 0;
+      max-height: 250px;
+      overflow-y: auto;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      background-color: #fff;
+    }
+
+    .herramientas-results {
+      padding: 0;
+    }
+
+    .herramienta-item {
+      padding: 15px 20px;
+      border-bottom: 1px solid #e9ecef;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .herramienta-item:hover {
+      background-color: #f8f9fa;
+      transform: translateX(5px);
+    }
+
+    .herramienta-item:last-child {
+      border-bottom: none;
+    }
+
+    .herramienta-item.selected {
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      border-left: 4px solid #2196f3;
+      transform: translateX(5px);
+    }
+
+    .herramienta-selected {
+      padding: 15px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #495057;
+      min-height: 25px;
+    }
+
+    .file-input-container {
+      border: 3px dashed #dee2e6;
+      border-radius: 8px;
+      padding: 30px;
+      text-align: center;
+      background: #f8f9fa;
+      transition: all 0.3s ease;
+    }
+
+    .file-input-container:hover {
+      border-color: #007bff;
+      background: #e3f2fd;
+    }
+
+    .file-input input {
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .imagen-preview {
+      max-width: 180px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    .tipo-arriendo-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .radio-options {
+      display: flex;
+      gap: 25px;
+      margin-top: 8px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .radio-option:hover {
+      background: #f8f9fa;
+      border-color: #007bff;
+    }
+
+    .radio-option input[type="radio"] {
+      width: auto;
+      margin: 0;
+    }
+
+    .valor-preview {
+      font-size: 0.9em;
+      color: #28a745;
+      margin-top: 8px;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    /* Contenedor principal mejorado */
+    .main-content {
+      padding: 20px 30px;
+      min-height: calc(100vh - 80px);
+    }
+
+    .main-content h2 {
+      color: #495057;
+      margin-bottom: 30px;
+      font-weight: 600;
+      font-size: 28px;
+    }
+
+    /* Alertas mejoradas */
+    .alert {
+      border-radius: 8px;
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendomasivo.html" class="module-item active"> Arriendo Masivo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">Gestión de Arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <header class="top-bar">
+      <div class="user-info">
+        <span class="user-name">Usuario</span>
+        <div class="user-avatar"></div>
+      </div>
+    </header>
+
+    <h2>Gestión de Arriendos</h2>
+    
+    <div id="alertContainer"></div>
+
+    <div class="arriendos-table-container">
+      <div class="table-header">
+        <div class="search-container">
+          <input type="text" 
+                 id="searchInput" 
+                 class="search-input" 
+                 placeholder="Buscar por empresa, RUT, herramienta, técnico..."
+                 oninput="filtrarTabla()">
+          <select id="estadoFilter" class="filter-select" onchange="filtrarTabla()">
+            <option value="">Todos los estados</option>
+            <option value="Activo" selected>Activos</option>
+            <option value="Completado">Completados</option>
+          </select>
+          <select id="tipoFilter" class="filter-select" onchange="filtrarTabla()">
+            <option value="">Todos los tipos</option>
+            <option value="mensual">Mensual</option>
+            <option value="diario">Diario</option>
+          </select>
+        </div>
+        
+        <div class="stats-container">
+          <div class="stat-item">
+            <span class="stat-number" id="totalArriendos">0</span>
+            <span>Total</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="activosCount">0</span>
+            <span>Activos</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="completadosCount">0</span>
+            
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="arriendos-table">
+          <thead>
+            <tr>
+              <th>ID Arriendo</th>
+              <th>Empresa</th>
+              <th>Herramienta Actual</th>
+              <th>Valor</th>
+              <th>Fecha Inicio</th>
+              <th>Estado</th>
+              <th>Responsable</th>
+              <th>Administrador</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tablaArriendos">
+            <tr>
+              <td colspan="8" class="no-results">Cargando arriendos...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para editar arriendo -->
+  <div id="modalEditar" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Editar Arriendo</h3>
+        <span class="close" onclick="cerrarModal()">&times;</span>
+      </div>
+      
+      <form id="formEditar" onsubmit="event.preventDefault(); guardarEdicion();">
+        <input type="hidden" id="edit-index">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-nombreEmpresa">Nombre de la Empresa:</label>
+            <input type="text" id="edit-nombreEmpresa" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-rutEmpresa">RUT de la Empresa:</label>
+            <input type="text" id="edit-rutEmpresa" required>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-fechaInicio">Fecha de Inicio:</label>
+            <input type="date" id="edit-fechaInicio" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-responsableEntrega">Responsable de Entrega:</label>
+            <input type="text" id="edit-responsableEntrega" required>
+          </div>
+          <div class="form-group">
+           <label for="edit-administrador">Administrador:</label>
+            <input type="text" id="edit-administrador" placeholder="Nombre del administrador">
+        </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="edit-direccionEntrega">Dirección de Entrega:</label>
+          <input type="text" id="edit-direccionEntrega" required>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-valorArriendo">Valor de Arriendo ($):</label>
+            <input type="number" id="edit-valorArriendo" min="0" step="any" placeholder="Ej: 150.000" oninput="actualizarPreviewEdicion()">
+            <div id="edit-valorPreview" class="valor-preview"></div>
+          </div>
+          <div class="form-group">
+            <div class="tipo-arriendo-group">
+              <label>Tipo de Arriendo:</label>
+              <div class="radio-options">
+                <div class="radio-option">
+                  <input type="radio" id="edit-tipoMensual" name="editTipoArriendo" value="mensual" onchange="actualizarPreviewEdicion()">
+                  <label for="edit-tipoMensual">Mensual</label>
+                </div>
+                <div class="radio-option">
+                  <input type="radio" id="edit-tipoDiario" name="editTipoArriendo" value="diario" onchange="actualizarPreviewEdicion()">
+                  <label for="edit-tipoDiario">Diario</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+          <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de cambio de herramienta -->
+  <div class="modal" id="modalCambiar" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Cambiar Herramienta</h3>
+        <span class="close" onclick="cerrarModalCambiar()">&times;</span>
+      </div>
+      <form id="formCambiar" onsubmit="event.preventDefault(); guardarCambio();">
+        <input type="hidden" id="cambiar-index" />
+        <input type="hidden" id="herramienta-seleccionada" />
+        
+        <div class="form-group">
+          <label for="search-herramienta">Buscar Herramienta (por ID o Nombre):</label>
+          <input type="text" 
+                 id="search-herramienta" 
+                 placeholder="Escriba el ID o nombre de la herramienta..." 
+                 oninput="filtrarHerramientas()"
+                 autocomplete="off">
+        </div>
+
+        <div class="search-results-container">
+          <div id="herramientas-results" class="herramientas-results">
+            <!-- Los resultados aparecerán aquí -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Herramienta Seleccionada:</label>
+          <div id="herramienta-display" class="herramienta-selected">
+            Ninguna herramienta seleccionada
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="nuevo-numeroGuia">Número de Guía de Despacho:</label>
+          <input type="text" id="nuevo-numeroGuia" required>
+        </div>
+
+        <div class="form-group">
+          <label>Foto de Nueva Guía de Despacho:</label>
+          <div class="file-input-container">
+            <div class="file-input">
+              <input type="file" id="nueva-fotoGuia" accept="image/*" onchange="previewImage(this, 'previewNuevaGuia')">
+              <p>Haga clic para seleccionar o arrastre la imagen aquí</p>
+            </div>
+            <img id="previewNuevaGuia" class="imagen-preview" style="display: none;">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Cambiar Herramienta</button>
+          <button type="button" class="btn btn-secondary" onclick="cerrarModalCambiar()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de completar -->
+  <div class="modal" id="modalCompletar" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Completar Arriendo</h3>
+        <span class="close" onclick="cerrarModalCompletar()">&times;</span>
+      </div>
+      <form id="formCompletar" onsubmit="event.preventDefault(); completarArriendo();">
+        <input type="hidden" id="completar-index" />
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fechaDevolucion">Fecha de Devolución:</label>
+            <input type="date" id="fechaDevolucion" required>
+          </div>
+          <div class="form-group">
+            <label for="responsableRecepcion">Responsable de Recepción:</label>
+            <input type="text" id="responsableRecepcion" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="numeroGuiaDevolucion">Número de Guía de Devolución:</label>
+          <input type="text" id="numeroGuiaDevolucion" required>
+        </div>
+
+        <div class="form-group">
+          <label>Foto de Guía de Devolución:</label>
+          <div class="file-input-container">
+            <div class="file-input">
+              <input type="file" id="fotoGuiaDevolucion" accept="image/*" onchange="previewImage(this, 'previewDevolucion')">
+              <p>Haga clic para seleccionar o arrastre la imagen aquí</p>
+            </div>
+            <img id="previewDevolucion" class="imagen-preview" style="display: none;">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="observacionesDevolucion">Observaciones:</label>
+          <textarea id="observacionesDevolucion" rows="3" style="width: 100%; padding: 12px; border: 2px solid #dee2e6; border-radius: 8px; resize: vertical; font-family: inherit;"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Completar Arriendo</button>
+          <button type="button" class="btn btn-secondary" onclick="cerrarModalCompletar()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="./js/arriendotabla.js"></script>
+  <script src="./js/permisos.js"></script>
+</body>
+</html>

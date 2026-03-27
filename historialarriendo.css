@@ -1,0 +1,333 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+  line-height: 1.6;
+  display: flex;
+  overflow-x: hidden;
+}
+
+/* IMPORTANTE: Main content debe tener margin-left para dejar espacio al sidebar */
+.main-content {
+  flex: 1;
+  margin-left: 250px; /* Espacio para el sidebar */
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Header */
+.header {
+  background-color: #007BFF;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin: -20px -20px 20px -20px; /* Extender al borde */
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+/* Contenedor principal */
+.container {
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Contenedor de búsqueda - SIN el botón de exportar */
+.buscar-container {
+  margin: 20px 0;
+}
+
+#buscarInput {
+  width: 100%;
+  max-width: 500px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+/* Tarjetas de arriendo */
+.arriendo-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+  transition: box-shadow 0.3s ease;
+}
+
+.arriendo-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.arriendo-header {
+  background: linear-gradient(135deg, #007BFF, #0056b3);
+  color: white;
+  padding: 15px 20px;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+}
+
+.flecha {
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.flecha.abierta {
+  transform: rotate(90deg);
+}
+
+.arriendo-detalles {
+  padding: 20px;
+  background: #f9f9f9;
+  display: none;
+  border-top: 1px solid #ddd;
+  font-size: 14px;
+  overflow-x: auto;
+}
+
+.arriendo-detalles p {
+  margin: 8px 0;
+  display: flex;
+  align-items: flex-start;
+}
+
+.arriendo-detalles strong {
+  color: #495057;
+  min-width: 180px;
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.herramienta-final {
+  background: #e9ecef;
+  padding: 15px;
+  border-radius: 6px;
+  margin: 15px 0;
+  border-left: 4px solid #007BFF;
+}
+
+.herramienta-final h4 {
+  color: #007BFF;
+  margin-bottom: 10px;
+}
+
+.historial-section h4 {
+  color: #007BFF;
+  margin: 20px 0 10px 0;
+}
+
+.historial-item {
+  background: #ffffff;
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border-left: 4px solid #17a2b8;
+}
+
+.historial-item img {
+  max-width: 150px;
+  margin-top: 10px;
+  border-radius: 4px;
+  border: 1px solid #aaa;
+  display: block;
+}
+
+.foto-guia img, .foto-guia-devolucion img {
+  max-width: 150px;
+  margin: 10px 0;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  display: block;
+}
+
+/* Tipos de arriendo */
+.tipo-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 0.85em;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tipo-badge.mensual {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.tipo-badge.diario {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeaa7;
+}
+
+/* Botones de acción */
+.acciones {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.btn-eliminar {
+  background-color: #dc3545;
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.btn-eliminar:hover {
+  background-color: #c82333;
+  transform: translateY(-1px);
+}
+
+.btn-exportar-individual {
+  background-color: #28a745;
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.btn-exportar-individual:hover {
+  background-color: #218838;
+  transform: translateY(-1px);
+}
+
+/* Personalizar scrollbar */
+.arriendo-detalles::-webkit-scrollbar {
+  height: 6px;
+}
+
+.arriendo-detalles::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.arriendo-detalles::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.arriendo-detalles::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Estado vacío */
+.estado-vacio {
+  text-align: center;
+  padding: 40px 20px;
+  color: #666;
+  font-size: 16px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Navegación */
+.nav-links {
+  background: white;
+  padding: 15px 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  margin: -20px -20px 20px -20px;
+}
+
+.nav-links .container {
+  padding: 0 20px;
+}
+
+.nav-links a {
+  color: #007BFF;
+  text-decoration: none;
+  margin-right: 20px;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .main-content {
+    margin-left: 0;
+  }
+  
+  .sidebar {
+    transform: translateX(-100%);
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 10px;
+  }
+
+  #buscarInput {
+    max-width: 100%;
+  }
+
+  .arriendo-header {
+    font-size: 14px;
+    padding: 12px 15px;
+  }
+
+  .arriendo-detalles {
+    padding: 15px;
+  }
+
+  .arriendo-detalles strong {
+    min-width: auto;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-eliminar, .btn-exportar-individual {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Animaciones */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}

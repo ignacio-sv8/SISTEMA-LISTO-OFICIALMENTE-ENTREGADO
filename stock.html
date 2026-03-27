@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Repuestos - Stock</title>
+  <link rel="stylesheet" href="./css/general.css"/>
+  <link rel="stylesheet" href="./css/panelcontrol.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendomasivo.html" class="module-item active"> Arriendo Masivo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">Gestión de Arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <div class="main-content">
+    <div class="content-header">
+      <h2>📦 Gestión de Repuestos - Stock</h2>
+    </div>
+    
+    <button class="btn-primary" onclick="document.getElementById('form-registrar').scrollIntoView({behavior: 'smooth'})">
+      ➕ Registrar Repuesto
+    </button>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Repuestos</h3>
+        <div class="number" id="total-repuestos">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Stock Bajo</h3>
+        <div class="number" id="stock-bajo" style="color: #e74c3c;">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Valor Total Stock</h3>
+        <div class="number" id="valor-total">$0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Categorías</h3>
+        <div class="number" id="total-categorias">0</div>
+      </div>
+    </div>
+
+    <div id="alertContainer"></div>
+
+    <!-- Tabla de Repuestos -->
+    <div class="repuestos-table-container">
+      <div class="table-header">
+        <div class="search-container">
+          <input type="text" class="search-input" id="buscar-repuesto" placeholder="🔍 Buscar repuesto por nombre, código o descripción...">
+          <select class="filter-select" id="filtro-categoria">
+            <option value="">Todas las categorías</option>
+          </select>
+          <select class="filter-select" id="filtro-stock">
+            <option value="">Todos los niveles</option>
+            <option value="alto">Stock Alto</option>
+            <option value="medio">Stock Medio</option>
+            <option value="bajo">Stock Bajo</option>
+            <option value="agotado">Agotado</option>
+          </select>
+        </div>
+        
+        <div class="stats-container">
+          <div class="stat-item">
+            <span class="stat-number" id="repuestos-mostrados">0</span>
+            <span>Mostrados</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="stock-critico">0</span>
+            <span>Críticos</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="valor-mostrado">$0</span>
+            <span>Valor Visible</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="repuestos-table" id="tabla-repuestos">
+          <thead>
+            <tr>
+              <th style="min-width: 120px;">Código</th>
+              <th style="min-width: 200px;">Nombre</th>
+              <th style="min-width: 250px;">Descripción</th>
+              <th style="min-width: 150px;">Categoría</th>
+              <th style="min-width: 120px;">Stock Actual</th>
+              <th style="min-width: 120px;">Stock Mínimo</th>
+              <th style="min-width: 120px;">Nivel</th>
+              <th style="min-width: 140px;">Precio Unitario</th>
+              <th style="min-width: 180px;">Proveedor</th>
+              <th style="min-width: 150px;">Ubicación</th>
+              <th style="min-width: 200px;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-repuestos">
+            <tr>
+              <td colspan="11" class="no-results">Cargando repuestos...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Formulario para Agregar Repuesto -->
+    <div class="form-section" id="form-registrar">
+      <h2>➕ Agregar Nuevo Repuesto</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="codigo-repuesto">Código del Repuesto *</label>
+          <input type="text" class="form-input" id="codigo-repuesto" placeholder="Ej: REP-001">
+        </div>
+        <div class="form-group">
+          <label for="nombre-repuesto">Nombre del Repuesto *</label>
+          <input type="text" class="form-input" id="nombre-repuesto" placeholder="Ej: Filtro de aceite">
+        </div>
+        <div class="form-group">
+          <label for="descripcion-repuesto">Descripción</label>
+          <input type="text" class="form-input" id="descripcion-repuesto" placeholder="Descripción detallada">
+        </div>
+        <div class="form-group">
+          <label for="categoria-repuesto">Categoría *</label>
+          <input type="text" class="form-input" id="categoria-repuesto" placeholder="Ej: Filtros, Lubricantes, etc.">
+        </div>
+        <div class="form-group">
+          <label for="stock-inicial">Stock Inicial *</label>
+          <input type="number" class="form-input" id="stock-inicial" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label for="stock-minimo">Stock Mínimo *</label>
+          <input type="number" class="form-input" id="stock-minimo" min="0" placeholder="5">
+        </div>
+        <div class="form-group">
+          <label for="precio-unitario">Precio Unitario</label>
+          <input type="number" class="form-input" id="precio-unitario" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label for="proveedor-repuesto">Proveedor</label>
+          <input type="text" class="form-input" id="proveedor-repuesto" placeholder="Nombre del proveedor">
+        </div>
+        <div class="form-group">
+          <label for="ubicacion-repuesto">Ubicación en Bodega</label>
+          <input type="text" class="form-input" id="ubicacion-repuesto" placeholder="Ej: Estante A-2">
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="agregarRepuesto()">➕ Agregar Repuesto</button>
+    </div>
+  </div>
+
+  <!-- Modal para Editar Repuesto -->
+  <div class="modal" id="modal-editar" style="display: none;">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2>✏️ Editar Repuesto</h2>
+        <button class="close" onclick="cerrarModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-id">
+        <div class="modal-form">
+          <div class="form-group">
+            <label for="edit-codigo">Código *</label>
+            <input type="text" class="form-input" id="edit-codigo" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-nombre">Nombre *</label>
+            <input type="text" class="form-input" id="edit-nombre" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-descripcion">Descripción</label>
+            <input type="text" class="form-input" id="edit-descripcion">
+          </div>
+          <div class="form-group">
+            <label for="edit-categoria">Categoría *</label>
+            <input type="text" class="form-input" id="edit-categoria" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-stock-minimo">Stock Mínimo</label>
+            <input type="number" class="form-input" id="edit-stock-minimo" min="0">
+          </div>
+          <div class="form-group">
+            <label for="edit-precio">Precio Unitario</label>
+            <input type="number" class="form-input" id="edit-precio" step="0.01" min="0">
+          </div>
+          <div class="form-group">
+            <label for="edit-proveedor">Proveedor</label>
+            <input type="text" class="form-input" id="edit-proveedor">
+          </div>
+          <div class="form-group">
+            <label for="edit-ubicacion">Ubicación</label>
+            <input type="text" class="form-input" id="edit-ubicacion">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="guardarEdicion()">💾 Guardar Cambios</button>
+        <button class="btn-secondary" onclick="cerrarModal()">✕ Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Gestionar Stock -->
+  <div class="modal" id="modal-stock" style="display: none;">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2>📦 Gestionar Stock</h2>
+        <button class="close" onclick="cerrarModalStock()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="stock-id">
+        <div class="modal-form">
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>Repuesto: <strong id="stock-nombre" style="color: #007bff;"></strong></label>
+            <label>Stock Actual: <strong id="stock-actual" style="color: #28a745; font-size: 18px;"></strong></label>
+          </div>
+          <div class="form-group">
+            <label for="cantidad-movimiento">Cantidad *</label>
+            <input type="number" class="form-input" id="cantidad-movimiento" min="1" placeholder="1" required>
+          </div>
+          <div class="form-group">
+            <label for="motivo-movimiento">Motivo del Movimiento *</label>
+            <select class="form-input" id="motivo-movimiento" required>
+              <option value="">Selecciona un motivo...</option>
+              
+              <!-- Motivos para ENTRADA de stock -->
+              <optgroup label="📈 Entradas de Stock">
+                <option value="Compra a proveedor">Compra a proveedor</option>
+                <option value="Devolución de mantención">Devolución de mantención</option>
+                <option value="Ajuste de inventario (aumento)">Ajuste de inventario (aumento)</option>
+                <option value="Transferencia entre bodegas">Transferencia entre bodegas</option>
+                <option value="Donación/Regalo">Donación/Regalo</option>
+                <option value="Stock inicial">Stock inicial</option>
+              </optgroup>
+              
+              <!-- Motivos para SALIDA de stock -->
+              <optgroup label="📉 Salidas de Stock">
+                <option value="Uso en mantención">Uso en mantención</option>
+                <option value="Reparación de maquinaria">Reparación de maquinaria</option>
+                <option value="Mantención preventiva">Mantención preventiva</option>
+                <option value="Mantención correctiva">Mantención correctiva</option>
+                <option value="Venta de repuesto">Venta de repuesto</option>
+                <option value="Repuesto dañado/obsoleto">Repuesto dañado/obsoleto</option>
+                <option value="Préstamo a terceros">Préstamo a terceros</option>
+                <option value="Ajuste de inventario (disminución)">Ajuste de inventario (disminución)</option>
+                <option value="Pérdida/Robo">Pérdida/Robo</option>
+              </optgroup>
+              
+              <!-- Motivos generales -->
+              <optgroup label="🔄 Otros Movimientos">
+                <option value="Cambio de ubicación">Cambio de ubicación</option>
+                <option value="Reconteo de inventario">Reconteo de inventario</option>
+                <option value="Inspección de calidad">Inspección de calidad</option>
+                <option value="Otro motivo (especificar en observaciones)">Otro motivo (especificar en observaciones)</option>
+              </optgroup>
+            </select>
+          </div>
+          
+          <!-- Campo adicional para observaciones cuando se selecciona "Otro motivo" -->
+          <div class="form-group" id="observaciones-group" style="display: none; grid-column: 1 / -1;">
+            <label for="observaciones-movimiento">Observaciones Adicionales *</label>
+            <input type="text" class="form-input" id="observaciones-movimiento" placeholder="Especifica el motivo...">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-accion btn-stock" onclick="agregarStock()">➕ Agregar Stock</button>
+        <button class="btn-accion btn-eliminar" onclick="retirarStock()">➖ Retirar Stock</button>
+        <button class="btn-secondary" onclick="cerrarModalStock()">✕ Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+
+<script src="./js/stock.js"></script>
+<script src="./js/permisos.js"></script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registrar Arriendo</title>
+  <link rel="stylesheet" href="./css/registrararriendo.css">
+  <link rel="stylesheet" href="./css/general.css">
+  <link rel="stylesheet" href="./css/panelcontrol.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <style>
+    .form-row-triple {
+      display: flex;
+      gap: 15px;
+      align-items: flex-end;
+    }
+    .form-row-triple .form-group {
+      flex: 1;
+    }
+    .tipo-arriendo-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .radio-options {
+      display: flex;
+      gap: 20px;
+      margin-top: 5px;
+    }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .radio-option input[type="radio"] {
+      margin: 0;
+    }
+    .valor-preview {
+      font-size: 0.9em;
+      color: #666;
+      margin-top: 5px;
+      font-style: italic;
+    }
+    .empresa-selector-container {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .empresa-selector-container .form-group {
+      flex: 1;
+    }
+    .btn-agregar-empresa {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+      white-space: nowrap;
+      height: 42px;
+    }
+    .btn-agregar-empresa:hover {
+      background: #218838;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+    }
+    .modal-empresa {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-empresa.active {
+      display: flex;
+    }
+    .modal-content-empresa {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    .modal-content-empresa h3 {
+      margin-top: 0;
+      color: #333;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 25px;
+    }
+    .btn-manual-input {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.3s;
+    }
+    .btn-manual-input:hover {
+      background: #0056b3;
+    }
+    .input-manual-container {
+      display: none;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .input-manual-container.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendomasivo.html" class="module-item active"> Arriendo Masivo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">gestión de arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="form-container">
+      <h2>Registrar Arriendo</h2>
+      
+      <div id="alertContainer"></div>
+
+      <form id="formArriendo" onsubmit="event.preventDefault(); registrarArriendo();">
+        <!-- Datos del Arriendo -->
+        <div class="form-group">
+          <label for="idArriendo">ID del Arriendo:</label>
+          <input type="text" id="idArriendo" readonly>
+        </div>
+
+        <!-- Selector de Empresa -->
+        <div class="empresa-selector-container">
+          <div class="form-group">
+            <label for="empresaSelect">Seleccionar Empresa: *</label>
+            <select id="empresaSelect" required onchange="seleccionarEmpresa()">
+              <option value="">-- Seleccione una empresa --</option>
+            </select>
+          </div>
+          <button type="button" class="btn-agregar-empresa" onclick="abrirModalEmpresa()">
+            ➕ Agregar Empresa
+          </button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nombreEmpresa">Nombre de la Empresa:</label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input type="text" id="nombreEmpresa" required readonly style="flex: 1;">
+              <button type="button" class="btn-manual-input" onclick="toggleInputManual('nombre')">
+                ✏️ Editar
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rutEmpresa">RUT de la Empresa:</label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input type="text" id="rutEmpresa" required readonly placeholder="12.345.678-9" style="flex: 1;">
+              <button type="button" class="btn-manual-input" onclick="toggleInputManual('rut')">
+                ✏️ Editar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fechaInicio">Fecha de Inicio: *</label>
+            <input type="date" id="fechaInicio" required>
+          </div>
+          <div class="form-group">
+            <label for="fechaTermino">Fecha Término estimada
+              : <span style="font-size: 12px; color: #6c757d;"></span></label>
+            <input type="date" id="fechaTermino">
+          </div>
+          <div class="form-group">
+            <label for="responsableEntrega">Responsable de Entrega:</label>
+            <input type="text" id="responsableEntrega" required>
+          </div>
+        </div>
+
+        <!-- Nueva fila para Administrador -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="administrador">Administrador Responsable:</label>
+            <input type="text" id="administrador" required placeholder="Nombre del administrador">
+          </div>
+          <div class="form-group">
+            <label for="direccionEntrega">Dirección de Entrega:</label>
+            <input type="text" id="direccionEntrega" required>
+          </div>
+        </div>
+
+        <!-- Valor de Arriendo con Tipo -->
+        <div class="form-row-triple">
+          <div class="form-group">
+            <label for="valorArriendo">Valor de Arriendo ($):</label>
+            <input type="number" id="valorArriendo" required min="0" step="any" placeholder="Ej: 150.000" oninput="actualizarPreviewValor()">
+            <div id="valorPreview" class="valor-preview"></div>
+          </div>
+          <div class="form-group">
+            <div class="tipo-arriendo-group">
+              <label>Tipo de Arriendo:</label>
+              <div class="radio-options">
+                <div class="radio-option">
+                  <input type="radio" id="tipoMensual" name="tipoArriendo" value="mensual" checked onchange="actualizarPreviewValor()">
+                  <label for="tipoMensual">Mensual</label>
+                </div>
+                <div class="radio-option">
+                  <input type="radio" id="tipoDiario" name="tipoArriendo" value="diario" onchange="actualizarPreviewValor()">
+                  <label for="tipoDiario">Diario</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="numeroGuia">Número de Guía de Despacho:</label>
+          <input type="text" id="numeroGuia" required>
+        </div>
+
+        <div class="form-group">
+          <label>Foto de Guía de Despacho:</label>
+          <div class="file-input-container">
+            <div class="file-input">
+              <input type="file" id="fotoGuia" accept="image/*" onchange="previewImage(this, 'previewGuia')">
+              <p>Haga clic para seleccionar o arrastre la imagen aquí</p>
+            </div>
+            <img id="previewGuia" class="imagen-preview" style="display: none;">
+          </div>
+        </div>
+
+        <!-- Herramienta Seleccionada -->
+        <div id="herramientaContainer" class="herramienta-seleccionada" style="display: none;">
+          <h3>Herramienta Seleccionada</h3>
+          <div class="herramienta-info" id="herramientaInfo"></div>
+          <div style="text-align: center; margin-top: 15px;">
+            <button type="button" class="btn btn-cambiar" onclick="cambiarHerramienta()">
+              Cambiar Herramienta
+            </button>
+          </div>
+        </div>
+
+        <!-- Selección de Herramienta -->
+        <div id="seleccionHerramienta" class="form-group">
+          <label for="herramientaSelect">Seleccionar Herramienta:</label>
+          <select id="herramientaSelect" onchange="mostrarInfoHerramienta()">
+            <option value="">-- Seleccione una herramienta --</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Registrar Arriendo</button>
+          <button type="button" class="btn btn-secondary" onclick="window.location.href='arriendo.html'">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal para agregar empresa -->
+  <div class="modal-empresa" id="modalEmpresa">
+    <div class="modal-content-empresa">
+      <h3>➕ Agregar Nueva Empresa</h3>
+      <div class="form-group">
+        <label for="modalNombreEmpresa">Nombre de la Empresa: *</label>
+        <input type="text" id="modalNombreEmpresa" placeholder="Ej: CONSTRUCTORA EJEMPLO SPA">
+      </div>
+      <div class="form-group">
+        <label for="modalRutEmpresa">RUT de la Empresa: *</label>
+        <input type="text" id="modalRutEmpresa" placeholder="76.123.456-7">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="cerrarModalEmpresa()">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-primary" onclick="guardarNuevaEmpresa()">
+          💾 Guardar Empresa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/registrararriendo.js"></script>
+  <script src="./js/permisos.js"></script>
+</body>
+</html>

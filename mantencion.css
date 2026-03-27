@@ -1,0 +1,286 @@
+.main-content { padding: 20px; }
+    .content h1 { margin-bottom: 25px; color: #2c3e50; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #253244;
+      color: white;
+      font-weight: 600;
+    }
+
+    tr:hover { background-color: #f9f9f9; }
+
+    .estado-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .estado-pendiente { background-color: #fff3cd; color: #856404; }
+    .estado-en-proceso { background-color: #d1ecf1; color: #0c5460; }
+    .estado-completada { background-color: #d4edda; color: #155724; }
+
+    .prioridad-alta { color: #dc3545; font-weight: bold; }
+    .prioridad-media { color: #fd7e14; font-weight: bold; }
+    .prioridad-baja { color: #28a745; font-weight: bold; }
+
+    .no-mantenciones {
+      text-align: center;
+      padding: 40px;
+      color: #6c757d;
+      font-style: italic;
+    }
+
+    .acciones-btn {
+      padding: 4px 8px;
+      margin: 2px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .btn-editar { background-color: #ffc107; color: #212529; }
+    .btn-completar { background-color: #28a745; color: white; }
+    .btn-eliminar { background-color: #dc3545; color: white; }
+    .btn-historial { background-color: #6c757d; color: white; }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 8px;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    .modal-content h3 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .modal-content label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .modal-content input,
+    .modal-content select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .modal-actions {
+      margin-top: 15px;
+      text-align: right;
+    }
+
+    .modal-actions button {
+      padding: 8px 12px;
+      margin-left: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .save-btn { background-color: #28a745; color: white; }
+    .cancel-btn { background-color: #6c757d; color: white; }
+
+    /* Estilos para los nuevos estados de mantención */
+
+/* Estados básicos */
+.estado-pendiente { background-color: #ffc107; color: #856404; }
+.estado-en-proceso { background-color: #007bff; color: white; }
+.estado-completada { background-color: #28a745; color: white; }
+
+/* Estados de espera/bloqueo - Tonos naranjas y amarillos */
+.estado-esperando-repuestos { background-color: #fd7e14; color: white; }
+.estado-falta-de-repuestos { background-color: #dc3545; color: white; }
+.estado-tecnico-no-asignado { background-color: #6c757d; color: white; }
+.estado-esperando-aprobacion { background-color: #17a2b8; color: white; }
+.estado-esperando-herramientas { background-color: #e83e8c; color: white; }
+.estado-esperando-diagnostico { background-color: #6f42c1; color: white; }
+
+/* Estados de proceso - Tonos azules */
+.estado-diagnostico-en-curso { background-color: #0056b3; color: white; }
+.estado-reparacion-en-proceso { background-color: #004085; color: white; }
+.estado-pruebas-en-curso { background-color: #0069d9; color: white; }
+.estado-calibracion { background-color: #20c997; color: white; }
+
+/* Estados de pausa/suspensión - Tonos grises y marrones */
+.estado-pausada { background-color: #495057; color: white; }
+.estado-suspendida-por-clima { background-color: #6c757d; color: white; }
+.estado-suspendida-por-seguridad { background-color: #721c24; color: white; }
+.estado-reprogramada { background-color: #856404; color: white; }
+
+/* Estados de revisión - Tonos celestes */
+.estado-en-revision { background-color: #17a2b8; color: white; }
+.estado-esperando-validacion { background-color: #138496; color: white; }
+.estado-control-de-calidad { background-color: #20c997; color: white; }
+
+/* Estados problemáticos - Tonos rojos */
+.estado-con-problemas { background-color: #dc3545; color: white; }
+.estado-requiere-especialista { background-color: #721c24; color: white; }
+.estado-fuera-de-garantia { background-color: #6f42c1; color: white; }
+.estado-necesita-presupuesto { background-color: #e83e8c; color: white; }
+
+/* Estados especiales - Tonos púrpuras */
+.estado-mantenimiento-externo { background-color: #6f42c1; color: white; }
+.estado-en-taller-externo { background-color: #495057; color: white; }
+.estado-esperando-proveedor { background-color: #fd7e14; color: white; }
+
+/* Estados finales - Tonos oscuros */
+.estado-cancelada { background-color: #6c757d; color: white; }
+.estado-no-reparable { background-color: #343a40; color: white; }
+
+/* Estilo general para badges de estado */
+.estado-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  display: inline-block;
+  min-width: 80px;
+}
+
+#tabla-mantenciones {
+    table-layout: auto; /* Cambiar de 'fixed' a 'auto' */
+    width: 100%;
+}
+
+#tabla-mantenciones td {
+    white-space: nowrap; /* Evitar que el texto se corte */
+    padding: 8px 12px;
+}
+
+/* Estilos para el buscador inteligente de repuestos */
+.repuesto-item {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.repuesto-item:hover {
+    background: #f0f8ff;
+    border-left: 4px solid #2196f3;
+    padding-left: 8px;
+}
+
+.repuesto-item.agotado {
+    opacity: 0.5;
+    background: #fff3cd;
+    cursor: not-allowed;
+}
+
+.repuesto-item.agotado:hover {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+}
+
+.repuesto-item-info {
+    flex: 1;
+}
+
+.repuesto-item-codigo {
+    font-weight: bold;
+    color: #2196f3;
+    font-size: 0.95em;
+}
+
+.repuesto-item-nombre {
+    font-size: 1.05em;
+    color: #333;
+    margin: 4px 0;
+}
+
+.repuesto-item-detalles {
+    font-size: 0.85em;
+    color: #666;
+    margin-top: 4px;
+}
+
+.repuesto-item-stock {
+    text-align: right;
+    padding-left: 15px;
+}
+
+.badge-stock {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.badge-stock.alto {
+    background: #d4edda;
+    color: #155724;
+}
+
+.badge-stock.medio {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.badge-stock.bajo {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.badge-stock.agotado {
+    background: #dc3545;
+    color: white;
+}
+
+.no-results {
+    padding: 20px;
+    text-align: center;
+    color: #999;
+    font-style: italic;
+}
+
+/* Resaltar coincidencias en la búsqueda */
+.highlight {
+    background: #ffeb3b;
+    font-weight: bold;
+    padding: 2px 0;
+}

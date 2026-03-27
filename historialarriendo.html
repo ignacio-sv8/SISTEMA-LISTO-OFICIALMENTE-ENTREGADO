@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Historial de Arriendos Completados</title>
+  <link rel="stylesheet" href="./css/historialarriendo.css">
+  <link rel="stylesheet" href="./css/panelcontrol.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendomasivo.html" class="module-item active"> Arriendo Masivo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">Gestión de Arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="header">
+      <h1>📊 Historial de Arriendos Completados</h1>
+    </div>
+
+    <div class="container">
+      <!-- Buscador sin el botón de exportar -->
+      <div class="buscar-container">
+        <input
+          type="text"
+          id="buscarInput"
+          placeholder="Buscar arriendo por empresa, herramienta, ID..."
+          onkeyup="filtrarTarjetas()"
+        />
+      </div>
+
+      <div id="arriendosCompletadosContainer">
+        <!-- Arriendos completados se cargan aquí -->
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/historialarriendo.js"></script>
+  <script src="./js/permisos.js"></script>
+</body>
+</html>

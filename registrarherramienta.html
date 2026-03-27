@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+   <link rel="stylesheet" href="./css/general.css"/>
+   <link rel="stylesheet" href="./css/panelcontrol.css">
+  <title>Registrar Herramienta</title>
+  <style>
+  .main-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 40px;
+
+  }
+
+  form {
+    width: 90%;
+    max-width: 900px;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .form-group {
+    flex: 1 1 45%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+  }
+
+  form label {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  form input[type="text"],
+  form input[type="number"],
+  form input[type="date"],
+  form select,
+  form input[type="file"] {
+    padding: 8px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  form button {
+    display: block;
+    margin: 30px auto 0 auto;
+    background-color: #09b117;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.3s ease;
+  }
+
+  form button:hover {
+    background-color: #3d4044;
+  }
+</style>
+
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendomasivo.html" class="module-item active"> Arriendo Masivo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <header class="top-bar">
+      <div class="user-info">
+        <span class="user-name">Usuario</span>
+        <div class="user-avatar">
+          <img src="/api/placeholder/40/40" alt="Usuario" />
+        </div>
+      </div>
+    </header>
+
+    <h2>Registrar Herramienta</h2>
+
+
+
+    <form id="formRegistrarHerramienta">
+      <div class="form-group">
+        <label for="idMaquina">ID Máquina</label>
+        <input type="text" id="idMaquina" name="idMaquina" required />
+      </div>
+
+      <div class="form-group">
+        <label for="nombre">Nombre de la Maquinaria</label>
+        <input type="text" id="nombre" name="nombre" required />
+      </div>
+
+      <div class="form-group">
+        <label for="numeroSerie">Número de Serie</label>
+        <input type="text" id="numeroSerie" name="numeroSerie" required />
+      </div>
+
+      <div class="form-group">
+        <label for="marca">Marca</label>
+        <input type="text" id="marca" name="marca" required />
+      </div>
+
+      <div class="form-group">
+        <label for="modelo">Modelo</label>
+        <input type="text" id="modelo" name="modelo" required />
+      </div>
+
+      <div class="form-group">
+        <label for="tipoMaquinaria">Tipo de Maquinaria</label>
+        <input type="text" id="tipoMaquinaria" name="tipoMaquinaria" required />
+      </div>
+
+      
+
+      <div class="form-group">
+        <label for="imagen">Agregar Imagen de la Maquinaria</label>
+        <input type="file" id="imagen" name="imagen" accept="image/*" />
+      </div>
+
+      <div class="form-group">
+        <label for="fechaIngreso">Fecha de Ingreso</label>
+        <input type="date" id="fechaIngreso" name="fechaIngreso" required />
+      </div>
+
+      <div class="form-group">
+        <label for="categoria">Categoría</label>
+        <input type="text" id="categoria" name="categoria" required />
+      </div>
+
+      <div class="form-group">
+        <label for="peso">Peso (kg)</label>
+        <input type="number" step="0.01" id="peso" name="peso" required />
+      </div>
+
+      <button type="submit">Guardar Herramienta</button>
+    </form>
+  </div>
+  <!-- Primero se carga Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Luego tu script que usa Supabase -->
+<script src="./js/registrarheramienta.js"></script>
+<script src="./js/permisos.js"></script>
+
+</body>
+</html>

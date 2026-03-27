@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventario de Herramientas</title>
+  <link rel="stylesheet" href="./css/panelcontrol.css">
+  <link rel="stylesheet" href="./css/paginacion.css">
+  <link rel="stylesheet" href="./css/inventario.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">
+      <h2>Panel de Control</h2>
+      <a href="dashboard.html" class="module-item">🏠 HOME</a>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🔧 Módulo de Mantención</div>
+      <div class="module-content">
+        <a href="mantencion.html" class="module-item">Maquinaria en Mantención</a>
+        <a href="stock.html" class="module-item active">Repuestos Stock</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">🛠️ Inventario de Herramientas</div>
+      <div class="module-content">
+        <a href="registrarherramienta.html" class="module-item">Registrar Herramienta</a>
+        <a href="inventario.html" class="module-item">Inventario</a>
+      </div>
+    </div>
+
+    <div class="module">
+      <div class="module-title">📋 Operaciones</div>
+      <div class="module-content">
+        <a href="registrararriendo.html" class="module-item">Registrar Arriendo</a>
+        <a href="arriendomasivo.html" class="module-item active"> Arriendo Masivo</a>
+        <a href="arriendo.html" class="module-item">Arriendos Activos</a>
+        <a href="arriendotabla.html" class="module-item">Gestión de arriendos</a>
+        <a href="historialarriendo.html" class="module-item">Historial de Arriendos</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <header class="top-bar">
+      <div class="user-info">
+        <span class="user-name">Usuario</span>
+        <div class="user-avatar"></div>
+      </div>
+    </header>
+
+    <!-- Sección de Inventario -->
+    <div id="inventario" class="seccion active">
+      <h2>Inventario de Herramientas 🔧</h2>
+      
+      <!-- MODAL DE EXPORTACIÓN MEJORADO -->
+      <div class="modal" id="modalExportar" style="display: none;">
+        <div class="modal-content" style="max-width: 1000px; max-height: 90vh; overflow-y: auto;">
+          <h2>📊 Exportación Global a Excel</h2>
+          
+          <!-- PASO 1: Selección de Herramientas CON BUSCADOR -->
+          <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="margin: 0 0 15px 0; color: #1976d2;">
+              🔧 Paso 1: Seleccionar Herramientas
+            </h3>
+            
+            <!-- BUSCADOR DENTRO DEL MODAL -->
+            <div style="margin-bottom: 15px;">
+              <input type="text" 
+                     id="buscarEnModal" 
+                     placeholder="🔍 Buscar por ID, nombre, serie, marca, modelo, tipo, ranking..." 
+                     oninput="filtrarHerramientasModal()"
+                     style="width: 100%; padding: 10px; border: 2px solid #1976d2; border-radius: 6px; font-size: 0.95em;">
+              <small style="color: #666; display: block; margin-top: 5px;">
+                💡 Tip: Busca por nombre, serie, o incluso por ranking (#1, #2, etc.)
+              </small>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+              <button onclick="seleccionarTodasExportar()" style="flex: 1; min-width: 120px; padding: 10px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em;">
+                ✅ Todas
+              </button>
+              <button onclick="deseleccionarTodasExportar()" style="flex: 1; min-width: 120px; padding: 10px; background: #dc3545; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em;">
+                ❌ Ninguna
+              </button>
+              <button onclick="seleccionarSoloVisibles()" style="flex: 1; min-width: 120px; padding: 10px; background: #17a2b8; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em;">
+                👁️ Solo Visibles
+              </button>
+            </div>
+            
+            <div id="listaHerramientasExportar" style="max-height: 350px; overflow-y: auto; border: 1px solid #ddd; border-radius: 6px; padding: 10px; background: white;">
+              <!-- Se llena dinámicamente con JavaScript -->
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; margin-top: 10px; padding: 10px; background: white; border-radius: 6px; border: 1px solid #ddd;">
+              <p style="margin: 0; color: #666; font-size: 0.9em;">
+                <strong>Seleccionadas: <span id="contadorSeleccionadas" style="color: #28a745;">0</span></strong>
+              </p>
+              <p style="margin: 0; color: #666; font-size: 0.9em;">
+                <strong>Visibles: <span id="contadorVisibles">0</span> / <span id="contadorTotal">0</span></strong>
+              </p>
+            </div>
+          </div>
+          
+          <!-- PASO 2: Selección de Campos -->
+          <div style="background: #fff3cd; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="margin: 0 0 15px 0; color: #856404;">
+              📋 Paso 2: Seleccionar Campos a Exportar
+            </h3>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+              <button onclick="seleccionarTodosCampos()" style="padding: 8px 15px; background: #17a2b8; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em;">
+                Todos los Campos
+              </button>
+              <button onclick="seleccionarSoloBasicos()" style="padding: 8px 15px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em;">
+                Solo Básicos
+              </button>
+              <button onclick="seleccionarSoloRendimiento()" style="padding: 8px 15px; background: #fd7e14; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9em;">
+                Solo Rendimiento
+              </button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+              
+              <!-- Datos Básicos -->
+              <div style="background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #007bff;">
+                <h4 style="margin: 0 0 10px 0; color: #007bff;">📌 Datos Básicos</h4>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_id_maquina" checked> ID Máquina
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_nombre" checked> Nombre
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_serie" checked> Serie
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_marca" checked> Marca
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_modelo" checked> Modelo
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_tipo" checked> Tipo
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_categoria" checked> Categoría
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_estado" checked> Estado
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_peso"> Peso
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_ubicacion" checked> Ubicación
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_fecha_ingreso"> Fecha Ingreso
+                </label>
+              </div>
+              
+              <!-- Datos de Rendimiento -->
+              <div style="background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #28a745;">
+                <h4 style="margin: 0 0 10px 0; color: #28a745;">📊 Rendimiento</h4>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_ranking" checked> Ranking
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_score" checked> Score Total
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_dias_arriendo" checked> Días Arrendados
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_mantenciones" checked> Mantenciones Críticas
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_score_dias"> Score Días
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_score_mantencion"> Score Mantención
+                </label>
+              </div>
+              
+              <!-- Índice de Fallo -->
+              <div style="background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #dc3545;">
+                <h4 style="margin: 0 0 10px 0; color: #dc3545;">⚠️ Índice de Fallo</h4>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_indice_fallo" checked> Categoría Fallo
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_indice_valor"> Índice Numérico
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_tasa_uso"> Tasa de Uso (%)
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_reparaciones"> Reparaciones Totales
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_emergencias"> Emergencias
+                </label>
+                <label style="display: block; margin: 5px 0; cursor: pointer;">
+                  <input type="checkbox" id="exp_correctivas"> Correctivas
+                </label>
+              </div>
+              
+            </div>
+          </div>
+          
+          <!-- PASO 3: Selección de Historiales -->
+          <div style="background: #d4edda; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="margin: 0 0 15px 0; color: #155724;">
+              📜 Paso 3: Incluir Historiales Detallados
+            </h3>
+            
+            <div style="background: white; padding: 15px; border-radius: 6px;">
+              <label style="display: block; margin: 10px 0; cursor: pointer; padding: 10px; background: #f8f9fa; border-radius: 6px;">
+                <input type="checkbox" id="exp_historial_arriendos">
+                <strong style="margin-left: 8px;">🚚 Historial Completo de Arriendos</strong>
+                <p style="margin: 5px 0 0 28px; font-size: 0.85em; color: #666;">
+                  Incluye todos los arriendos, fechas, empresas, valores y cambios de herramienta
+                </p>
+              </label>
+              
+              <label style="display: block; margin: 10px 0; cursor: pointer; padding: 10px; background: #f8f9fa; border-radius: 6px;">
+                <input type="checkbox" id="exp_historial_mantenciones">
+                <strong style="margin-left: 8px;">🔧 Historial Completo de Mantenciones</strong>
+                <p style="margin: 5px 0 0 28px; font-size: 0.85em; color: #666;">
+                  Incluye todas las mantenciones, técnicos, costos, observaciones y repuestos utilizados
+                </p>
+              </label>
+            </div>
+            
+            <div style="background: #fff3cd; padding: 12px; border-radius: 6px; margin-top: 15px; border-left: 4px solid #ffc107;">
+              <p style="margin: 0; font-size: 0.9em; color: #856404;">
+                <strong>⚠️ Nota:</strong> Si incluyes historiales, cada herramienta generará múltiples filas en el Excel (una por arriendo o mantención). Esto es útil para análisis detallados.
+              </p>
+            </div>
+          </div>
+          
+          <!-- BOTONES DE ACCIÓN -->
+          <div class="modal-actions" style="display: flex; gap: 15px; margin-top: 25px;">
+            <button onclick="exportarAExcel()" style="flex: 2; padding: 15px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer;">
+              📥 Descargar Excel
+            </button>
+            <button onclick="cerrarModalExportar()" style="flex: 1; padding: 15px; background: #6c757d; color: white; border: none; border-radius: 8px; cursor: pointer;">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÓN PARA ABRIR EL MODAL -->
+      <button id="btnExportarGlobal" onclick="abrirModalExportar()" class="exportar-global-btn" 
+              style="background: #28a745; color: white; padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin: 15px 0;">
+        📦 Exportar Global a Excel
+      </button>
+
+      <!-- MODAL DE EDICIÓN -->
+      <div class="modal" id="modalEditar">
+        <div class="modal-content">
+          <h3>Editar Herramienta</h3>
+          <form onsubmit="event.preventDefault(); guardarEdicion();">
+            <input type="hidden" id="edit-id" />
+
+            <label>Nombre:</label>
+            <input type="text" id="edit-nombre" required />
+
+            <label>Serie:</label>
+            <input type="text" id="edit-serie" required />
+
+            <label>Marca:</label>
+            <input type="text" id="edit-marca" required />
+
+            <label>Modelo:</label>
+            <input type="text" id="edit-modelo" required />
+
+            <label>Tipo:</label>
+            <input type="text" id="edit-tipo" required />
+
+            <label>Estado:</label>
+            <select id="edit-estado">
+              <option>Disponible</option>
+              <option>Fuera de Servicio</option>
+              <option>Extraviada</option>
+            </select>
+
+            <label>Ubicación:</label>
+            <input type="text" id="edit-ubicacion" placeholder="Ej: Bodega A, Sector 1" />
+
+            <label>Imagen (URL):</label>
+            <input type="text" id="edit-imagen" />
+
+            <label>Fecha:</label>
+            <input type="date" id="edit-fecha" required />
+
+            <label>Categoría:</label>
+            <input type="text" id="edit-categoria" required />
+
+            <label>Peso:</label>
+            <input type="text" id="edit-peso" required />
+
+            <div class="modal-actions">
+              <button type="submit">Guardar</button>
+              <button type="button" onclick="cerrarModal()">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- MODAL HISTORIAL -->
+      <div class="modal" id="modalHistorial">
+        <div class="modal-content">
+          <h2>Historial</h2>
+          <div id="historialContenido"></div>
+          <div class="modal-actions">
+            <button onclick="cerrarHistorial()">Cerrar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL RANKING DETALLADO -->
+      <div class="modal" id="modalRanking">
+        <div class="modal-content" style="max-width: 900px; max-height: 95vh;">
+          <h2>📊 Análisis Completo</h2>
+          <div id="rankingDetalladoContenido"></div>
+          <div class="modal-actions" style="margin-top: 20px; text-align: center;">
+            <button onclick="cerrarModalRanking()" style="background: #6c757d; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer;">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA DE BÚSQUEDA Y FILTROS -->
+      <div style="margin: 20px 0; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <input type="text" 
+               id="buscarInput" 
+               placeholder="🔍 Buscar por ID, nombre, serie, marca, modelo, tipo, estado, ranking, índice de fallo..." 
+               onkeyup="filtrarTabla()"
+               style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 1em;">
+      </div>
+
+      <!-- TABLA DE INVENTARIO -->
+      <div style="background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden;">
+        <table id="tablaInventario" style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="background: #007bff; color: white;">
+              <th style="padding: 12px; text-align: left;">Ranking</th>
+              <th style="padding: 12px; text-align: left;">Índice Fallo</th>
+              <th style="padding: 12px; text-align: left;">ID</th>
+              <th style="padding: 12px; text-align: left;">Nombre</th>
+              <th style="padding: 12px; text-align: left;">Serie</th>
+              <th style="padding: 12px; text-align: left;">Marca</th>
+              <th style="padding: 12px; text-align: left;">Modelo</th>
+              <th style="padding: 12px; text-align: left;">Tipo</th>
+              <th style="padding: 12px; text-align: left;">Estado</th>
+              <th style="padding: 12px; text-align: left;">Imagen</th>
+              <th style="padding: 12px; text-align: left;">Fecha</th>
+              <th style="padding: 12px; text-align: left;">Categoría</th>
+              <th style="padding: 12px; text-align: left;">Peso</th>
+              <th style="padding: 12px; text-align: left;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="14" style="text-align: center; padding: 40px; color: #666;">
+                Cargando inventario...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/inventario.js"></script>
+  <script src="./js/permisos.js"></script>
+</body>
+</html>

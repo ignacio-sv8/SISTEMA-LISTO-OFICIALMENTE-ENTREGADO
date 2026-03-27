@@ -1,0 +1,426 @@
+/* Reset y base - Proporciones fijas */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px; /* Base fija para rem */
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-size: 1rem; /* 16px base */
+    line-height: 1.5;
+}
+
+/* Sidebar - Dimensiones absolutas para consistencia */
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 280px; /* Ancho fijo absoluto */
+    height: 100vh;
+    background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+    color: white;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+}
+
+.logo {
+    padding: 1.5625rem 1.25rem; /* 25px 20px convertido a rem */
+    border-bottom: 1px solid #4a5f7a;
+    text-align: center;
+}
+
+.logo h2 {
+    font-size: 1.375rem; /* 22px */
+    margin-bottom: 0.9375rem; /* 15px */
+    color: #ecf0f1;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.logo .module-item {
+    display: inline-block;
+    background: linear-gradient(45deg, #3498db, #2980b9);
+    color: white;
+    padding: 0.5rem 1.25rem; /* 8px 20px */
+    border-radius: 1.25rem; /* 20px */
+    text-decoration: none;
+    font-size: 0.875rem; /* 14px */
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.logo .module-item:hover {
+    background: linear-gradient(45deg, #2980b9, #3498db);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.module {
+    margin: 0.625rem 0; /* 10px 0 */
+}
+
+.module-title {
+    padding: 0.9375rem 1.25rem 0.625rem; /* 15px 20px 10px */
+    font-size: 0.875rem; /* 14px */
+    font-weight: 600;
+    color: #bdc3c7;
+    text-transform: uppercase;
+    letter-spacing: 0.0625rem; /* 1px */
+    border-bottom: 1px solid #4a5f7a;
+}
+
+.module-content {
+    padding: 0;
+}
+
+.module-item {
+    display: block;
+    padding: 0.75rem 1.5625rem; /* 12px 25px */
+    color: #ecf0f1;
+    text-decoration: none;
+    font-size: 0.875rem; /* 14px */
+    transition: all 0.3s ease;
+    border-left: 3px solid transparent;
+    position: relative;
+    line-height: 1.4;
+}
+
+.module-item:hover {
+    background-color: #4a5f7a;
+    border-left: 3px solid #3498db;
+    color: white;
+    padding-left: 1.875rem; /* 30px */
+}
+
+.module-item:hover::before {
+    content: '▶';
+    position: absolute;
+    left: 0.9375rem; /* 15px */
+    color: #3498db;
+    font-size: 0.6875rem; /* 11px */
+}
+
+/* Contenido principal - Margen absoluto para consistencia */
+.main-content {
+    margin-left: 280px; /* Exactamente el ancho del sidebar */
+    min-height: 100vh;
+    padding: 0;
+}
+
+.dashboard-container {
+    max-width: 87.5rem; /* 1400px */
+    margin: 0 auto;
+    padding: 1.875rem 1.25rem; /* 30px 20px */
+}
+
+.header {
+    text-align: center;
+    color: white;
+    margin-bottom: 1.875rem; /* 30px */
+}
+
+.header h1 {
+    font-size: 2.5rem; /* 40px */
+    margin-bottom: 0.625rem; /* 10px */
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.header p {
+    font-size: 1.125rem; /* 18px */
+    opacity: 0.9;
+    line-height: 1.4;
+}
+
+/* Tarjetas de estadísticas - Grid con proporciones fijas */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15.625rem, 1fr)); /* minmax(250px, 1fr) */
+    gap: 1.25rem; /* 20px */
+    margin-bottom: 2.5rem; /* 40px */
+}
+
+.stat-card {
+    background: white;
+    border-radius: 0.9375rem; /* 15px */
+    padding: 1.5625rem; /* 25px */
+    text-align: center;
+    box-shadow: 0 0.625rem 1.875rem rgba(0,0,0,0.1); /* 0 10px 30px */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 9.375rem; /* 150px altura mínima para consistencia */
+}
+
+.stat-card:hover {
+    transform: translateY(-0.3125rem); /* -5px */
+    box-shadow: 0 0.9375rem 2.5rem rgba(0,0,0,0.15); /* 0 15px 40px */
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0.25rem; /* 4px */
+    background: var(--card-color);
+}
+
+.stat-card.disponibles { --card-color: #28a745; }
+.stat-card.mantencion { --card-color: #ffc107; }
+.stat-card.arriendo    { --card-color: #17a2b8; }
+.stat-card.extraviadas { --card-color: #dc3545; }
+.stat-card.total       { --card-color: #6f42c1; }
+
+.stat-icon {
+    font-size: 3rem; /* 48px */
+    margin-bottom: 0.9375rem; /* 15px */
+    color: var(--card-color);
+    line-height: 1;
+    display: block;
+}
+
+.stat-number {
+    font-size: 2.5rem; /* 40px */
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 0.3125rem; /* 5px */
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.875rem; /* 14px */
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.0625rem; /* 1px */
+    line-height: 1.2;
+}
+
+/* Gráficos - Proporciones exactas */
+.charts-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.875rem; /* 30px */
+    margin-bottom: 2.5rem; /* 40px */
+}
+
+.chart-card {
+    background: white;
+    border-radius: 0.9375rem; /* 15px */
+    padding: 1.5625rem; /* 25px */
+    box-shadow: 0 0.625rem 1.875rem rgba(0,0,0,0.1); /* 0 10px 30px */
+}
+
+.chart-title {
+    font-size: 1.3125rem; /* 21px */
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 1.25rem; /* 20px */
+    text-align: center;
+    line-height: 1.3;
+}
+
+.chart-container {
+    position: relative;
+    height: 18.75rem; /* 300px altura fija */
+}
+
+/* Tablas - Dimensiones consistentes */
+.tables-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.875rem; /* 30px */
+}
+
+.table-card {
+    background: white;
+    border-radius: 0.9375rem; /* 15px */
+    padding: 1.5625rem; /* 25px */
+    box-shadow: 0 0.625rem 1.875rem rgba(0,0,0,0.1); /* 0 10px 30px */
+}
+
+.table-title {
+    font-size: 1.3125rem; /* 21px */
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 1.25rem; /* 20px */
+    text-align: center;
+    padding-bottom: 0.625rem; /* 10px */
+    border-bottom: 2px solid #f8f9fa;
+    line-height: 1.3;
+}
+
+.quick-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem; /* 14px */
+}
+
+.quick-table th {
+    background: #f8f9fa;
+    color: #495057;
+    padding: 0.75rem 0.5rem; /* 12px 8px */
+    text-align: left;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    font-size: 0.8125rem; /* 13px */
+}
+
+.quick-table td {
+    padding: 0.625rem 0.5rem; /* 10px 8px */
+    border-bottom: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.quick-table tr:hover {
+    background: #f8f9fa;
+}
+
+.estado-badge {
+    padding: 0.25rem 0.5rem; /* 4px 8px */
+    border-radius: 0.75rem; /* 12px */
+    font-size: 0.6875rem; /* 11px */
+    font-weight: bold;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.estado-en-mantencion { background: #fff3cd; color: #856404; }
+.estado-activo        { background: #d1ecf1; color: #0c5460; }
+.estado-completado    { background: #d4edda; color: #155724; }
+
+.prioridad-alta  { color: #dc3545; font-weight: bold; }
+.prioridad-media { color: #ffc107; font-weight: bold; }
+.prioridad-baja  { color: #28a745; font-weight: bold; }
+
+.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 12.5rem; /* 200px */
+    color: #666;
+    font-size: 1.125rem; /* 18px */
+}
+
+.no-data {
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    padding: 1.25rem; /* 20px */
+}
+
+/* Botón hamburguesa (oculto por defecto en escritorio) */
+.menu-toggle {
+    display: none;
+}
+
+/* Responsivo con proporciones mantenidas */
+@media screen and (max-width: 75rem) { /* 1200px */
+    .charts-container,
+    .tables-container {
+        gap: 1.25rem; /* 20px */
+    }
+}
+
+@media screen and (max-width: 64rem) { /* 1024px */
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    .menu-toggle {
+        display: block;
+        position: fixed;
+        top: 1.25rem; /* 20px */
+        left: 1.25rem; /* 20px */
+        z-index: 1001;
+        background: #2c3e50;
+        color: white;
+        border: none;
+        padding: 0.625rem; /* 10px */
+        border-radius: 0.3125rem; /* 5px */
+        cursor: pointer;
+        font-size: 1rem;
+        width: 2.5rem; /* 40px */
+        height: 2.5rem; /* 40px */
+    }
+    .dashboard-container {
+        padding: 1.25rem; /* 20px */
+    }
+}
+
+@media screen and (max-width: 48rem) { /* 768px */
+    .charts-container,
+    .tables-container {
+        grid-template-columns: 1fr;
+        gap: 1.25rem; /* 20px */
+    }
+    .header h1 {
+        font-size: 2rem; /* 32px */
+    }
+    .stat-number {
+        font-size: 2rem; /* 32px */
+    }
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); /* minmax(200px, 1fr) */
+        gap: 1rem; /* 16px */
+    }
+    .stat-card {
+        padding: 1.25rem; /* 20px */
+        min-height: 8.125rem; /* 130px */
+    }
+    .dashboard-container {
+        padding: 1.25rem 0.9375rem; /* 20px 15px */
+    }
+}
+
+@media screen and (max-width: 30rem) { /* 480px */
+    .header h1 {
+        font-size: 1.75rem; /* 28px */
+    }
+    .stat-number {
+        font-size: 1.75rem; /* 28px */
+    }
+    .stat-icon {
+        font-size: 2.5rem; /* 40px */
+    }
+    .dashboard-container {
+        padding: 1rem; /* 16px */
+    }
+}
+
+/* Forzar la consistencia del viewport */
+@media screen {
+    html {
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+    }
+    
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+/* Prevenir zoom automático en dispositivos móviles */
+@media screen and (max-width: 48rem) {
+    input, select, textarea {
+        font-size: 1rem !important; /* Prevenir zoom en iOS */
+    }
+}
